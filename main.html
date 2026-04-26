@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>노트폴리오 프로젝트 01 — 게임 포털</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: "PP Neue Montreal";
+            src: url("https://cdn.prod.website-files.com/6819ed8312518f61b84824df/6819ed8312518f61b84825ba_PPNeueMontreal-Medium.woff2") format("woff2");
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+        :root {
+            --text: #d6ddea;
+            --text-muted: #95a1b7;
+            --text-dark: #e2e9f6;
+            --white: #151d2b;
+            --gray-100: #1c2637;
+            --gray-200: #2a364c;
+            --gray-600: #8491aa;
+            --gray-800: #bdc8dc;
+            --gray-900: #e1e8f6;
+            --black-soft: #111827;
+            --divider: #34425a;
+            --footer-bg: #171f2e;
+            --footer-border: #364661;
+            --footer-link: #98a7c0;
+            --indigo: #6f7fa1;
+            --violet: #7f7fa0;
+            --pink: #9a7b94;
+            --star: #fdc700;
+            --cta-start: #41526d;
+            --cta-end: #53647f;
+            --surface-0: #131b29;
+            --surface-1: #1a2435;
+            --surface-2: #222e42;
+            --surface-3: #182133;
+            --accent: #6a7f9f;
+            --accent-2: #788fb1;
+            --border-soft: rgba(220, 229, 244, 0.12);
+            --border-strong: rgba(220, 229, 244, 0.2);
+            --shadow-soft: 0 10px 26px rgba(6, 10, 18, 0.34);
+            --shadow-card: 0 16px 30px rgba(6, 10, 18, 0.42);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Inter", "Noto Sans KR", system-ui, sans-serif;
+            color: var(--text-dark);
+            background: radial-gradient(circle at 8% -25%, #303b52 0%, #242e42 38%, #1b2435 70%, #151c2a 100%);
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .wrap {
+            width: min(1200px, 100% - 48px);
+            margin-inline: auto;
+        }
+
+        /* index.html 상단 헤더와 동일 스타일 */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 55px;
+            display: flex;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5.75px);
+            -webkit-backdrop-filter: blur(5.75px);
+        }
+
+        .topbar__inner {
+            width: min(1320px, calc(100% - 40px));
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .topbar__left,
+        .topbar__right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .topbar__left {
+            gap: 36px;
+        }
+
+        .logo {
+            width: 76px;
+            height: 23px;
+            object-fit: contain;
+        }
+
+        .logo-link {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .main-menu {
+            display: flex;
+            align-items: flex-end;
+            height: 100%;
+            gap: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #2f2f2f;
+        }
+
+        .main-menu a {
+            display: inline-flex;
+            align-items: center;
+            height: 100%;
+            border-bottom: 4px solid transparent;
+        }
+
+        .main-menu a.is-active {
+            border-bottom-color: #2f2f2f;
+        }
+
+        .topbar__right {
+            font-size: 16px;
+            font-weight: 700;
+            color: #000;
+            white-space: nowrap;
+        }
+
+        .charge-btn {
+            border: 0;
+            border-radius: 999px;
+            padding: 4px 20px;
+            background: #323232;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .my-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: cover;
+        }
+
+        /* Hero — 전체 배경이 앱 이미지, 독은 하단에 자연스럽게 얹힘 */
+        .hero {
+            --cw-white: hsl(0, 0%, 100%);
+            --cw-gray-200: hsl(193, 11%, 82%);
+            --cw-gray-400: hsl(193, 6%, 65%);
+            --cw-accent: hsl(196, 93%, 45%);
+
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: clamp(500px, 88vh, 1040px);
+            padding-top: 55px;
+            overflow: visible;
+        }
+
+        @media (max-width: 520px) {
+            .hero {
+                padding-top: 128px;
+            }
+        }
+
+        .hero__bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero__bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero__overlay {
+            position: absolute;
+            inset: 0;
+            background: transparent;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero__inner {
+            position: relative;
+            z-index: 3;
+            flex: 1 1 0;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: stretch;
+            padding: 12px 0 clamp(8px, 1.8vh, 16px);
+        }
+
+        @media (max-width: 1040px) {
+            .topbar {
+                height: auto;
+                min-height: 55px;
+            }
+
+            .topbar__inner {
+                width: calc(100% - 24px);
+                min-height: 55px;
+                padding: 8px 0;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .main-menu {
+                gap: 14px;
+                font-size: 14px;
+            }
+
+            .topbar__right {
+                font-size: 14px;
+                gap: 12px;
+            }
+
+            .charge-btn {
+                padding-inline: 12px;
+            }
+
+            .hero {
+                padding-top: 95px;
+            }
+        }
+
+        /* 히어로 좌우 끝 화살표 (히어로 블록 기준; 전체 폭) */
+        .hero-edge-nav {
+            position: absolute;
+            z-index: 4;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .hero-edge-nav--prev {
+            left: clamp(6px, 2vw, 20px);
+        }
+
+        .hero-edge-nav--next {
+            right: clamp(6px, 2vw, 20px);
+        }
+
+        .hero .carousel__control--btn {
+            cursor: pointer;
+            width: clamp(2.35rem, 1.4rem + 2.7vw, 2.9rem);
+            aspect-ratio: 1;
+            appearance: none;
+            -webkit-appearance: none;
+            background: linear-gradient(180deg, rgba(214, 222, 236, 0.26), rgba(171, 184, 206, 0.14));
+            border: 1px solid rgba(223, 230, 241, 0.34);
+            overflow: hidden;
+            box-shadow:
+                0 10px 28px rgba(2, 6, 23, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            border-radius: 999px;
+            backdrop-filter: blur(10px) saturate(140%);
+            -webkit-backdrop-filter: blur(10px) saturate(140%);
+            transition: box-shadow 220ms ease, background 220ms ease, border-color 220ms ease;
+        }
+
+        .hero .carousel__control--btn:hover {
+            border-color: rgba(227, 233, 243, 0.56);
+            background: linear-gradient(180deg, rgba(222, 229, 240, 0.34), rgba(173, 186, 209, 0.2));
+            box-shadow:
+                0 14px 32px rgba(2, 6, 23, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        }
+
+        .hero .carousel__control--btn:active {
+            transform: none;
+            box-shadow:
+                0 10px 28px rgba(2, 6, 23, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        .hero .carousel__control--icon {
+            display: flex;
+            position: relative;
+            aspect-ratio: 1;
+            padding: 0.25rem;
+            gap: 0.5rem;
+        }
+
+        .hero .carousel__control--icon > * {
+            flex-shrink: 0;
+        }
+
+        .hero .icon-svg {
+            width: 100%;
+            height: 100%;
+            place-self: center;
+            fill: rgba(237, 242, 251, 0.9);
+            transition: transform 600ms, opacity 600ms;
+            transition-timing-function: linear(
+                0,
+                0.027 2.8%,
+                0.107 6%,
+                0.557 18.2%,
+                0.747 24.4%,
+                0.878 30.4%,
+                0.962 36.6%,
+                1.027 51.6%,
+                1
+            );
+        }
+
+        .hero [class$="--double"] {
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        .hero .next .carousel__control--icon {
+            flex-direction: row-reverse;
+        }
+
+        .hero .next:hover .carousel__control--icon > .chevron-right {
+            transform: translateX(calc(100% + 0.25rem)) scale(0);
+            opacity: 0;
+        }
+
+        .hero .next:hover .carousel__control--icon > .chevron-right--double {
+            transform: scale(1) translateX(calc(100% + 0.5rem));
+            opacity: 1;
+        }
+
+        .hero .prev:hover .carousel__control--icon > .chevron-left {
+            transform: translateX(calc(-100% - 0.25rem)) scale(0);
+            opacity: 0;
+        }
+
+        .hero .prev:hover .carousel__control--icon > .chevron-left--double {
+            transform: scale(1) translateX(calc(-100% - 0.5rem));
+            opacity: 1;
+        }
+
+        .hero__dock-clip {
+            width: 100%;
+            max-width: 100%;
+            margin-top: 0;
+            padding-top: 0;
+            overflow-x: visible;
+            overflow-y: visible;
+            transform: translateY(76px);
+        }
+
+        /* User row */
+        /* 마이페이지 · 캐시/포인트 */
+        .mypage-panel {
+            margin-top: clamp(34px, 5.2vw, 58px);
+            padding: clamp(12px, 2.4vw, 22px) 0 clamp(14px, 2.8vw, 24px);
+            color: var(--text-dark);
+        }
+
+        .mypage-panel__heading {
+            margin: 0 0 clamp(8px, 1.2vw, 12px);
+            font-size: clamp(0.95rem, 1.65vw, 1.15rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-dark);
+        }
+
+        .mypage-panel__heading span {
+            display: block;
+            margin-top: 3px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0;
+        }
+
+        .mypage-panel__card {
+            padding: clamp(10px, 1.8vw, 14px) clamp(10px, 2vw, 14px);
+            border-radius: var(--radius-xl);
+            background: linear-gradient(150deg, var(--surface-2) 0%, var(--surface-3) 70%);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-card);
+        }
+
+        .mypage-panel__tabs {
+            display: flex;
+            align-items: center;
+            gap: clamp(9px, 1.4vw, 14px);
+            margin-bottom: clamp(10px, 1.4vw, 14px);
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 7px;
+        }
+
+        .mypage-panel__tab {
+            display: inline-flex;
+            align-items: center;
+            height: 20px;
+            font-size: clamp(0.74rem, 0.86vw, 0.82rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+        }
+
+        .mypage-panel__tab.is-active {
+            color: var(--text-dark);
+            border-bottom-color: var(--accent-2);
+        }
+
+        .mypage-panel__body {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: clamp(10px, 2.2vw, 24px);
+            align-items: center;
+            margin-bottom: clamp(10px, 1.3vw, 14px);
+        }
+
+        .mypage-panel__metrics {
+            max-width: 220px;
+        }
+
+        .mypage-panel__metric {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            column-gap: 9px;
+            row-gap: 4px;
+            padding: 4px 0;
+        }
+
+        .mypage-panel__metric-label {
+            font-size: clamp(0.74rem, 0.82vw, 0.8rem);
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: -0.02em;
+        }
+
+        .mypage-panel__metric-value {
+            font-size: clamp(1.04rem, 1.2vw, 1.2rem);
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.03em;
+        }
+
+        .mypage-panel__grade {
+            display: grid;
+            place-items: center;
+        }
+
+        .mypage-panel__grade-ring {
+            width: clamp(78px, 9vw, 98px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent) 0deg 300deg, rgba(220, 229, 244, 0.18) 300deg 360deg);
+            position: relative;
+            display: grid;
+            place-items: center;
+            box-shadow: inset 0 0 0 1px var(--border-soft);
+        }
+
+        .mypage-panel__grade-ring::before {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border-radius: 50%;
+            background: var(--surface-0);
+        }
+
+        .mypage-panel__grade-inner {
+            position: relative;
+            display: grid;
+            place-items: center;
+            gap: 2px;
+            text-align: center;
+        }
+
+        .mypage-panel__grade-row {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .mypage-panel__grade-letter {
+            font-size: clamp(1.5rem, 2vw, 1.75rem);
+            line-height: 1;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.04em;
+        }
+
+        .mypage-panel__grade-text {
+            font-size: clamp(0.76rem, 0.92vw, 0.9rem);
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.03em;
+        }
+
+        .mypage-panel__grade-note {
+            font-size: clamp(0.66rem, 0.72vw, 0.74rem);
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: -0.02em;
+        }
+
+        .mypage-panel__actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: clamp(8px, 1.2vw, 12px);
+        }
+
+        .mypage-panel__actions-left {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .mypage-panel__btn {
+            border: 1px solid var(--border-soft);
+            min-height: 38px;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            font-size: clamp(0.74rem, 0.82vw, 0.8rem);
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+            letter-spacing: -0.01em;
+        }
+
+        .mypage-panel__btn:active {
+            transform: none;
+        }
+
+        .mypage-panel__btn--primary {
+            color: #ffffff;
+            border-color: transparent;
+            background: linear-gradient(135deg, #546782 0%, #475a74 100%);
+        }
+
+        .mypage-panel__btn--primary:hover {
+            background: linear-gradient(135deg, #5e7391 0%, #4f6482 100%);
+        }
+
+        .mypage-panel__btn--ghost {
+            color: var(--text);
+            background: rgba(220, 229, 244, 0.04);
+        }
+
+        .mypage-panel__btn--ghost:hover {
+            background: rgba(220, 229, 244, 0.08);
+            color: #ffffff;
+        }
+
+        .mypage-panel__btn--autocharge {
+            position: relative;
+        }
+
+        .mypage-panel__btn--autocharge::before {
+            content: "최대 +5%";
+            position: absolute;
+            top: -6px;
+            right: 5px;
+            display: inline-flex;
+            align-items: center;
+            height: 14px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 8px;
+            font-weight: 700;
+            color: #ffffff;
+            background: #626f88;
+            letter-spacing: -0.01em;
+        }
+
+        .mypage-panel__btn--security {
+            color: #ffffff;
+            background: rgba(220, 229, 244, 0.05);
+        }
+
+        .mypage-panel__btn--security:hover {
+            background: rgba(220, 229, 244, 0.1);
+        }
+
+        .mypage-panel__recent {
+            margin-top: clamp(8px, 1.2vw, 12px);
+        }
+
+        .mypage-panel__subheading {
+            margin: 0 0 6px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-dark);
+        }
+
+        .mypage-recent {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .mypage-recent li {
+            min-width: 0;
+        }
+
+        .mypage-recent__row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 56px;
+            padding: 8px 10px;
+            text-decoration: none;
+            color: var(--text-dark);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-soft);
+            background: var(--surface-1);
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .mypage-recent__row:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-strong);
+            background: var(--surface-2);
+        }
+
+        .mypage-recent__row:active {
+            transform: translateY(0);
+        }
+
+        .mypage-recent__row:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .mypage-recent__icon {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: rgba(220, 229, 244, 0.06);
+            border: 1px solid var(--border-soft);
+        }
+
+        .mypage-recent__icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .mypage-recent__main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .mypage-recent__title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-dark);
+        }
+
+        .mypage-recent__meta {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mypage-recent__chev {
+            flex-shrink: 0;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .mypage-recent__badge {
+            display: inline-flex;
+            align-items: center;
+            height: 14px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 8px;
+            font-weight: 700;
+            color: #d3deee;
+            background: rgba(106, 127, 159, 0.22);
+            border: 1px solid rgba(106, 127, 159, 0.4);
+        }
+
+        .mypage-recent__time {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 720px) {
+            .mypage-panel__body {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+
+            .mypage-panel__metrics {
+                width: 100%;
+                max-width: 340px;
+            }
+
+            .mypage-panel__actions {
+                grid-template-columns: 1fr;
+            }
+
+            .mypage-recent {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 하단: Frost 카드 섹션 */
+        .frost-lower {
+            background: linear-gradient(180deg, #212b3f 0%, #1c2436 60%, #151d2b 100%);
+            color: #fff;
+            padding: clamp(40px, 8vw, 72px) 0 0;
+        }
+
+        .frost-lower__header {
+            text-align: center;
+            margin-bottom: clamp(32px, 5vw, 48px);
+        }
+
+        .frost-lower__eyebrow {
+            margin: 0 0 8px;
+            font-size: 0.75rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+
+        .frost-lower__header h2 {
+            margin: 0;
+            font-size: clamp(1.75rem, 4vw, 2.25rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .frost-block-title {
+            margin: 0 0 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            opacity: 0.45;
+        }
+
+        .frost-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(1.5rem, 4vw, 3rem);
+            margin-bottom: clamp(2.5rem, 6vw, 4rem);
+            justify-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .frost-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .frost-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .frost-card {
+            --gutter: 1.5rem;
+            --brightness: 0.85;
+            --saturation: 1.5;
+            --frost-radius: 1.5rem;
+
+            width: 100%;
+            max-width: 32rem;
+            padding: var(--gutter);
+            border-radius: var(--radius-lg);
+            aspect-ratio: 4 / 3;
+            display: grid;
+            justify-content: start;
+            align-content: end;
+            position: relative;
+            background: var(--surface-2);
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 250ms ease-in-out;
+        }
+
+        .frost-card:hover {
+            transform: scale(1.03);
+        }
+
+        .frost-card:hover .frost-card__backdrop {
+            transform: scale(1.1);
+        }
+
+        .frost-card:hover .frost-card__arrow svg {
+            transform: scale(1.5);
+        }
+
+        .frost-card::after {
+            content: "";
+            position: absolute;
+            inset: -0.5rem;
+            z-index: 1;
+            pointer-events: none;
+            backdrop-filter: blur(var(--frost-radius)) saturate(var(--saturation)) brightness(var(--brightness));
+            -webkit-backdrop-filter: blur(var(--frost-radius)) saturate(var(--saturation)) brightness(var(--brightness));
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.14) 100%
+            );
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 0, 0, 0.1) 40%,
+                rgba(0, 0, 0, 0.5) 55%,
+                black 75%
+            );
+            -webkit-mask-image: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 0, 0, 0.1) 40%,
+                rgba(0, 0, 0, 0.5) 55%,
+                black 75%
+            );
+        }
+
+        .frost-card__backdrop {
+            position: absolute;
+            inset: 0;
+            object-fit: cover;
+            pointer-events: none;
+            user-select: none;
+            width: 100%;
+            height: 100%;
+            transition: transform 500ms ease-in-out;
+        }
+
+        .frost-card__backdrop--grad {
+            object-fit: unset;
+            background: var(--frost-grad, linear-gradient(135deg, #6f7f9e, #4a5b79));
+        }
+
+        .frost-card--tone-indigo {
+            --frost-grad: linear-gradient(135deg, #6f7f9e, #4e5f7c);
+        }
+
+        .frost-card--tone-violet {
+            --frost-grad: linear-gradient(135deg, #7e81a0, #59627f);
+        }
+
+        .frost-card--tone-pink {
+            --frost-grad: linear-gradient(135deg, #9b7c95, #735f75);
+        }
+
+        .frost-card__content {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            justify-content: start;
+            align-content: end;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .frost-card__category {
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.1rem;
+            font-size: 0.7rem;
+            opacity: 0.45;
+        }
+
+        .frost-card__title {
+            margin: 0;
+            font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .frost-card__desc {
+            font-size: 0.8125rem;
+            line-height: 1.35;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            place-content: start;
+            gap: 0.5rem;
+            align-items: start;
+        }
+
+        .frost-card__desc p {
+            margin: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .frost-card__arrow {
+            transform: translateY(-0.1rem);
+            display: grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            flex-shrink: 0;
+        }
+
+        .frost-card__arrow svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: #e3e3e3;
+            transition: transform 250ms ease-in-out;
+        }
+
+        .frost-footer {
+            margin-top: clamp(3rem, 8vw, 5rem);
+            padding: 2.5rem 0 2rem;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .frost-footer__cols {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .frost-footer__cols {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 400px) {
+            .frost-footer__cols {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .frost-footer__cols h3 {
+            margin: 0 0 12px;
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            opacity: 0.55;
+        }
+
+        .frost-footer__cols ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .frost-footer__cols a {
+            color: rgba(220, 229, 244, 0.62);
+            font-size: 0.8125rem;
+        }
+
+        .frost-footer__cols a:hover {
+            color: #fff;
+        }
+
+        .frost-footer__bottom {
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-soft);
+            text-align: center;
+        }
+
+        .frost-footer__bottom p {
+            margin: 0;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .source-note {
+            font-size: 11px;
+            color: #9ca3af;
+            text-align: center;
+            padding: 8px 16px 24px;
+        }
+
+        .source-note a {
+            color: #9fb2d6;
+            text-decoration: underline;
+        }
+
+        /* 파티클 캔버스 (페이지 중간 섹션) */
+        .particle-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 400px;
+            min-height: 400px;
+            max-height: 400px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #202a3d 0%, #192334 100%);
+        }
+
+        .particle-main canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        /* Osmo dock — https://osmo.supply/ */
+        .osmo-dock {
+            --osmo-neutral-100: #f5f5f5;
+            --osmo-dark: #131313;
+            position: relative;
+            z-index: 2;
+            padding: clamp(12px, 2.5vw, 18px) 12px clamp(8px, 1.5vw, 12px);
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        @media (max-width: 520px) {
+            .osmo-dock .nav-list {
+                font-size: 10px;
+            }
+        }
+
+        .osmo-dock .cloneable {
+            padding: 0;
+            min-height: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .osmo-dock .nav-wrap {
+            z-index: 2;
+            pointer-events: none;
+            justify-content: center;
+            align-items: flex-end;
+            display: flex;
+            position: static;
+            inset: auto;
+        }
+
+        .osmo-dock .nav-list {
+            flex-flow: row;
+            justify-content: center;
+            align-items: flex-end;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            font-size: clamp(11px, 1.35vw, 16px);
+        }
+
+        .osmo-dock .nav-item {
+            justify-content: center;
+            align-items: center;
+            width: 5em;
+            transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            position: relative;
+        }
+
+        .osmo-dock .nav-item.hover {
+            width: 8em;
+        }
+
+        .osmo-dock .nav-item.sibling-close {
+            width: 7em;
+        }
+
+        .osmo-dock .nav-item.sibling-far {
+            width: 6em;
+        }
+
+        .osmo-dock .nav-item__link {
+            z-index: 1;
+            pointer-events: auto;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            padding-left: 0.5em;
+            padding-right: 0.5em;
+            display: flex;
+            position: relative;
+        }
+
+        .osmo-dock .nav-item__link .image {
+            object-fit: contain;
+            width: 100%;
+        }
+
+        .osmo-dock .nav-item__tooltip {
+            z-index: 0;
+            background-color: rgba(36, 47, 66, 0.95);
+            opacity: 0;
+            white-space: nowrap;
+            border-radius: 0.25em;
+            padding: 0.4em 0.5em;
+            font-size: 1em;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: absolute;
+            top: 0;
+            transform: translate(0, -80%);
+            font-weight: 400;
+            color: #d9e1f2;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .osmo-dock .nav-item:hover .nav-item__tooltip {
+            opacity: 1;
+            transform: translate(0, -140%);
+        }
+
+        /* 히어로 독: 패널 글라스 없음 — 아이콘만 배경 위에 */
+        .hero .osmo-dock {
+            margin-left: auto;
+            margin-right: auto;
+            max-width: min(520px, calc(100% - 24px));
+            padding: 4px 0 2px;
+            border-radius: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            overflow: visible;
+        }
+
+        .hero .osmo-dock .cloneable {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero .osmo-dock .nav-list {
+            font-size: clamp(7.6px, 0.92vw, 11px);
+            transform: translateY(6px);
+        }
+
+        .hero .osmo-dock .nav-item__link {
+            border-radius: 22%;
+            overflow: hidden;
+        }
+
+        .hero .osmo-dock .nav-item__link .image {
+            border-radius: inherit;
+        }
+
+        @media (max-width: 520px) {
+            .hero .osmo-dock .nav-list {
+                font-size: 7px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Figma: 노트폴리오 프로젝트 01 — node 40:94 -->
+    <header class="topbar">
+        <div class="topbar__inner">
+            <div class="topbar__left">
+                <a href="./main.html" class="logo-link" aria-label="main.html로 이동">
+                    <img class="logo" src="https://www.figma.com/api/mcp/asset/9d4f665d-64b4-430e-9def-f9c0e15c795f" alt="NEXON 로고">
+                </a>
+                <nav class="main-menu" aria-label="주요 메뉴">
+                    <a href="./index.html?tab=game">게임</a>
+                    <a href="./index.html?tab=news">뉴스</a>
+                    <a href="./index.html?tab=character">캐릭터</a>
+                    <a href="./index.html?tab=store">스토어</a>
+                </nav>
+            </div>
+            <div class="topbar__right">
+                <span>보안 B</span>
+                <span>넥슨캐시 500</span>
+                <button class="charge-btn" type="button">충전</button>
+                <img class="my-icon" src="https://www.figma.com/api/mcp/asset/5c69a159-2d3f-4055-864d-2e0d5a4ccb5e" alt="마이페이지">
+            </div>
+        </div>
+    </header>
+
+    <header class="hero" id="hero-carousel" tabindex="0" aria-roledescription="carousel" aria-label="앱 미리보기">
+        <div class="hero__bg" aria-hidden="true">
+            <img
+                id="heroBgAppImg"
+                src="illust/illust_baram.png"
+                alt=""
+                loading="eager"
+            >
+        </div>
+        <div class="hero__overlay" aria-hidden="true"></div>
+
+        <button type="button" class="hero-edge-nav hero-edge-nav--prev carousel__control--btn prev" aria-controls="hero-carousel" aria-label="이전 앱">
+            <span class="carousel__control--icon">
+                <svg width="16" height="16" fill="currentColor" class="icon-svg chevron-left" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                </svg>
+                <svg width="16" height="16" fill="currentColor" class="icon-svg chevron-left--double" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
+                </svg>
+            </span>
+        </button>
+        <button type="button" class="hero-edge-nav hero-edge-nav--next carousel__control--btn next" aria-controls="hero-carousel" aria-label="다음 앱">
+            <span class="carousel__control--icon">
+                <svg width="16" height="16" fill="currentColor" class="icon-svg chevron-right" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+                </svg>
+                <svg width="16" height="16" fill="currentColor" class="icon-svg chevron-right--double" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+                </svg>
+            </span>
+        </button>
+
+        <div class="hero__inner wrap">
+                <div class="hero__dock-clip">
+                    <section class="osmo-dock" aria-label="바로가기 독">
+                        <div class="cloneable">
+                            <div class="nav-wrap">
+                                <nav class="nav-bar" aria-label="앱 바로가기">
+                                    <ul class="nav-list">
+                                        <li class="nav-item">
+                                            <a href="#" class="nav-item__link"><img src="appicon/App_icon_baram.png" loading="lazy" alt="바람의나라" class="image"></a>
+                                            <div class="nav-item__tooltip">
+                                                <div>바람의나라</div>
+                                            </div>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="#" class="nav-item__link"><img src="appicon/App_icon_cart.png" loading="lazy" alt="카트라이더" class="image"></a>
+                                            <div class="nav-item__tooltip">
+                                                <div>카트라이더</div>
+                                            </div>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="#" class="nav-item__link"><img src="appicon/App_icon_dungeon.png" loading="lazy" alt="던전앤파이터" class="image"></a>
+                                            <div class="nav-item__tooltip">
+                                                <div>던전앤파이터</div>
+                                            </div>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="#" class="nav-item__link"><img src="appicon/App_icon_fconline.png" loading="lazy" alt="FC 온라인" class="image"></a>
+                                            <div class="nav-item__tooltip">
+                                                <div>FC 온라인</div>
+                                            </div>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a href="#" class="nav-item__link"><img src="appicon/App_icon_maple.png" loading="lazy" alt="메이플스토리" class="image"></a>
+                                            <div class="nav-item__tooltip">
+                                                <div>메이플스토리</div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+        </div>
+    </header>
+
+    <section class="wrap mypage-panel" aria-labelledby="mypage-heading">
+        <h2 id="mypage-heading" class="mypage-panel__heading">
+            마이페이지
+            <span>보유 캐시와 포인트를 한눈에 확인하세요.</span>
+        </h2>
+        <div class="mypage-panel__card">
+            <div class="mypage-panel__tabs" role="tablist" aria-label="마이페이지 탭">
+                <span class="mypage-panel__tab is-active" role="tab" aria-selected="true">캐시/보안</span>
+                <span class="mypage-panel__tab" role="tab" aria-selected="false">MY게임 소식</span>
+            </div>
+
+            <div class="mypage-panel__body">
+                <div class="mypage-panel__metrics" aria-label="캐시/포인트 정보">
+                    <div class="mypage-panel__metric">
+                        <span class="mypage-panel__metric-label">넥슨캐시</span>
+                        <strong class="mypage-panel__metric-value">3,250</strong>
+                    </div>
+                    <div class="mypage-panel__metric">
+                        <span class="mypage-panel__metric-label">플레이포인트</span>
+                        <strong class="mypage-panel__metric-value">262</strong>
+                    </div>
+                </div>
+
+                <div class="mypage-panel__grade" aria-label="보안 등급">
+                    <div class="mypage-panel__grade-ring" aria-hidden="true">
+                        <div class="mypage-panel__grade-inner">
+                            <div class="mypage-panel__grade-row">
+                                <span class="mypage-panel__grade-letter">B</span>
+                                <span class="mypage-panel__grade-text">등급</span>
+                            </div>
+                            <span class="mypage-panel__grade-note">주의</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mypage-panel__actions">
+                <div class="mypage-panel__actions-left">
+                    <button type="button" class="mypage-panel__btn mypage-panel__btn--primary">충전</button>
+                    <button type="button" class="mypage-panel__btn mypage-panel__btn--ghost mypage-panel__btn--autocharge">자동충전</button>
+                </div>
+                <button type="button" class="mypage-panel__btn mypage-panel__btn--security">보안센터</button>
+            </div>
+        </div>
+
+        <div class="mypage-panel__recent">
+            <h3 class="mypage-panel__subheading" id="mypage-recent-heading">최근 플레이한 게임</h3>
+            <ul class="mypage-recent" aria-labelledby="mypage-recent-heading">
+                <li>
+                    <a href="#" class="mypage-recent__row">
+                        <span class="mypage-recent__icon"><img src="appicon/App_icon_maple.png" alt=""></span>
+                        <span class="mypage-recent__main">
+                            <span class="mypage-recent__title">메이플스토리</span>
+                            <span class="mypage-recent__meta"><span class="mypage-recent__badge">MMORPG</span><span class="mypage-recent__time">어제 · 19:42</span></span>
+                        </span>
+                        <span class="mypage-recent__chev" aria-hidden="true">›</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="mypage-recent__row">
+                        <span class="mypage-recent__icon"><img src="appicon/App_icon_fconline.png" alt=""></span>
+                        <span class="mypage-recent__main">
+                            <span class="mypage-recent__title">FC 온라인</span>
+                            <span class="mypage-recent__meta"><span class="mypage-recent__badge">Sports</span><span class="mypage-recent__time">4월 18일 · 21:10</span></span>
+                        </span>
+                        <span class="mypage-recent__chev" aria-hidden="true">›</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="mypage-recent__row">
+                        <span class="mypage-recent__icon"><img src="appicon/App_icon_dungeon.png" alt=""></span>
+                        <span class="mypage-recent__main">
+                            <span class="mypage-recent__title">던전앤파이터</span>
+                            <span class="mypage-recent__meta"><span class="mypage-recent__badge">Action RPG</span><span class="mypage-recent__time">4월 17일 · 14:05</span></span>
+                        </span>
+                        <span class="mypage-recent__chev" aria-hidden="true">›</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="mypage-recent__row">
+                        <span class="mypage-recent__icon"><img src="appicon/App_icon_cart.png" alt=""></span>
+                        <span class="mypage-recent__main">
+                            <span class="mypage-recent__title">카트라이더</span>
+                            <span class="mypage-recent__meta"><span class="mypage-recent__badge">Racing</span><span class="mypage-recent__time">4월 15일 · 09:30</span></span>
+                        </span>
+                        <span class="mypage-recent__chev" aria-hidden="true">›</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="mypage-recent__row">
+                        <span class="mypage-recent__icon"><img src="appicon/App_icon_baram.png" alt=""></span>
+                        <span class="mypage-recent__main">
+                            <span class="mypage-recent__title">바람의나라</span>
+                            <span class="mypage-recent__meta"><span class="mypage-recent__badge">Classic MMORPG</span><span class="mypage-recent__time">4월 12일 · 22:18</span></span>
+                        </span>
+                        <span class="mypage-recent__chev" aria-hidden="true">›</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="particle-main" aria-label="파티클 애니메이션 캔버스">
+        <canvas id="particleCanvas" width="800" height="600"></canvas>
+    </section>
+
+    <section class="frost-lower" aria-labelledby="frost-products-heading">
+        <div class="wrap frost-lower__inner">
+            <header class="frost-lower__header">
+                <p class="frost-lower__eyebrow">Game Portal</p>
+                <h2 id="frost-products-heading">Our Products</h2>
+            </header>
+
+            <h3 class="frost-block-title">게임 카테고리</h3>
+            <div class="frost-cards" role="list">
+                <article class="frost-card frost-card--tone-indigo" role="listitem" tabindex="0">
+                    <div class="frost-card__backdrop frost-card__backdrop--grad" aria-hidden="true"></div>
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">Category</div>
+                        <h4 class="frost-card__title">신작 게임</h4>
+                        <div class="frost-card__desc">
+                            <p>최신 타이틀을 한곳에서 만나보세요.</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card frost-card--tone-violet" role="listitem" tabindex="0">
+                    <div class="frost-card__backdrop frost-card__backdrop--grad" aria-hidden="true"></div>
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">Category</div>
+                        <h4 class="frost-card__title">인기 게임</h4>
+                        <div class="frost-card__desc">
+                            <p>지금 가장 많이 플레이되는 게임.</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card frost-card--tone-pink" role="listitem" tabindex="0">
+                    <div class="frost-card__backdrop frost-card__backdrop--grad" aria-hidden="true"></div>
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">Category</div>
+                        <h4 class="frost-card__title">멀티플레이</h4>
+                        <div class="frost-card__desc">
+                            <p>친구와 함께 즐기는 협동 &amp; 대전.</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <h3 class="frost-block-title">추천 게임</h3>
+            <div class="frost-cards" role="list">
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/cacdc21c-7cdd-4624-89f9-70e67870e2e8" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">FPS</div>
+                        <h4 class="frost-card__title">배틀그라운드</h4>
+                        <div class="frost-card__desc">
+                            <p>배틀로얄의 정석 · 사용자 평가 ★ 4.8</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/bd29b2fa-ef22-4b72-9d04-30f59819dfd3" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">MOBA</div>
+                        <h4 class="frost-card__title">리그 오브 레전드</h4>
+                        <div class="frost-card__desc">
+                            <p>5대5 전략 팀 전투 · ★ 4.9</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/e7eda1c7-22f8-4e34-a595-ca39d674f0d5" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">FPS</div>
+                        <h4 class="frost-card__title">오버워치</h4>
+                        <div class="frost-card__desc">
+                            <p>영웅 슈터 팀 플레이 · ★ 4.7</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/4b6e7e94-732e-416c-aa3b-6aad66f368c9" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">FPS</div>
+                        <h4 class="frost-card__title">발로란트</h4>
+                        <div class="frost-card__desc">
+                            <p>전술 에이전트 슈팅 · ★ 4.8</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/245daea9-451e-495f-b733-218c458ceb8d" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">MMORPG</div>
+                        <h4 class="frost-card__title">로스트아크</h4>
+                        <div class="frost-card__desc">
+                            <p>핵앤슬래시 MMORPG · ★ 4.6</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/0d435edd-04ff-4074-81e9-0510052c6eab" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">Sports</div>
+                        <h4 class="frost-card__title">피파 온라인</h4>
+                        <div class="frost-card__desc">
+                            <p>축구 시뮬레이션 온라인 · ★ 4.5</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/35fde01b-13ae-408b-980c-266d8cb81df3" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">Racing</div>
+                        <h4 class="frost-card__title">카트라이더</h4>
+                        <div class="frost-card__desc">
+                            <p>캐주얼 레이싱의 대명사 · ★ 4.7</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/7a4dfb15-56d8-4d00-9078-99ccbee40f31" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">FPS</div>
+                        <h4 class="frost-card__title">서든어택</h4>
+                        <div class="frost-card__desc">
+                            <p>클래식 온라인 FPS · ★ 4.6</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                <article class="frost-card" role="listitem" tabindex="0">
+                    <img class="frost-card__backdrop" src="https://www.figma.com/api/mcp/asset/9a0e2e5e-f5df-4054-a921-0ef12be7b561" alt="">
+                    <div class="frost-card__content">
+                        <div class="frost-card__category">Action</div>
+                        <h4 class="frost-card__title">던전앤파이터</h4>
+                        <div class="frost-card__desc">
+                            <p>액션 RPG 스타일 격투 · ★ 4.8</p>
+                            <span class="frost-card__arrow" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <footer class="frost-footer">
+            <div class="wrap frost-footer__cols">
+                <div>
+                    <h3>게임</h3>
+                    <ul>
+                        <li><a href="#">신작 게임</a></li>
+                        <li><a href="#">인기 게임</a></li>
+                        <li><a href="#">이벤트</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>고객지원</h3>
+                    <ul>
+                        <li><a href="#">공지사항</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">문의하기</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>회사</h3>
+                    <ul>
+                        <li><a href="#">About us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">News</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>소셜</h3>
+                    <ul>
+                        <li><a href="#">Facebook</a></li>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">Instagram</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="wrap frost-footer__bottom">
+                <p>© 2026 Game Portal. All rights reserved.</p>
+            </div>
+        </footer>
+    </section>
+
+    <p class="source-note">
+        디자인 원본:
+        <a href="https://www.figma.com/design/7HWTHnoUsZFygeuBp9IFHh/%EB%85%B8%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-01?node-id=40-94" target="_blank" rel="noopener noreferrer">Figma — 노트폴리오 프로젝트 01 (node 40:94)</a>
+        · 이미지는 Figma MCP 에셋 URL을 사용합니다(기간 제한이 있을 수 있음).
+    </p>
+
+    <script src="hero-carousel.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script>
+        (function () {
+            const c = document.querySelector("#particleCanvas");
+            if (!c || typeof gsap === "undefined") return;
+
+            const ctx = c.getContext("2d");
+            const sectionHeight = 400;
+
+            function syncCanvasSize() {
+                const parent = c.parentElement;
+                const w = parent ? parent.getBoundingClientRect().width : window.innerWidth;
+                c.width = w;
+                c.height = sectionHeight;
+                return { cw: w, ch: sectionHeight };
+            }
+
+            let { cw, ch } = syncCanvasSize();
+            let radius = Math.max(cw, ch);
+            const particles = Array(99);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i] = {
+                    x: 0,
+                    y: 0,
+                    scale: 0,
+                    rotate: 0,
+                    img: new Image()
+                };
+                particles[i].img.src = "https://assets.codepen.io/16327/flair-" + (2 + (i % 21)) + ".png";
+            }
+
+            const tl = gsap.timeline({ onUpdate: draw })
+                .fromTo(
+                    particles,
+                    {
+                        x: (i) => {
+                            const angle = (i / particles.length) * Math.PI * 2 - Math.PI / 2;
+                            return Math.cos(angle * 10) * radius;
+                        },
+                        y: (i) => {
+                            const angle = (i / particles.length) * Math.PI * 2 - Math.PI / 2;
+                            return Math.sin(angle * 10) * radius;
+                        },
+                        scale: 1.1,
+                        rotate: 0
+                    },
+                    {
+                        duration: 26,
+                        ease: "sine.inOut",
+                        x: 0,
+                        y: 0,
+                        scale: 0,
+                        rotate: -3,
+                        stagger: { each: -0.22, repeat: -1 }
+                    },
+                    0
+                )
+                .progress(0.45);
+
+            draw();
+
+            function draw() {
+                particles.sort((a, b) => a.scale - b.scale);
+                ctx.clearRect(0, 0, cw, ch);
+                particles.forEach((p) => {
+                    ctx.translate(cw / 2, ch / 2);
+                    ctx.rotate(p.rotate);
+                    ctx.drawImage(
+                        p.img,
+                        p.x,
+                        p.y,
+                        p.img.width * p.scale,
+                        p.img.height * p.scale
+                    );
+                    ctx.resetTransform();
+                });
+            }
+
+            window.addEventListener("resize", () => {
+                const next = syncCanvasSize();
+                cw = next.cw;
+                ch = next.ch;
+                radius = Math.max(cw, ch);
+                tl.invalidate();
+            });
+
+            c.addEventListener("pointerup", () => {
+                gsap.to(tl, {
+                    timeScale: tl.isActive() ? 0 : 1
+                });
+            });
+        })();
+    </script>
+    <script>
+        /* Osmo dock hover widths — scoped to .osmo-dock */
+        document.addEventListener("DOMContentLoaded", () => {
+            const dock = document.querySelector(".osmo-dock");
+            if (!dock) return;
+            const navItems = dock.querySelectorAll(".nav-item");
+            const toggleSiblingClass = (items, index, offset, className, add) => {
+                const sibling = items[index + offset];
+                if (sibling) {
+                    sibling.classList.toggle(className, add);
+                }
+            };
+            navItems.forEach((item, index) => {
+                item.addEventListener("mouseenter", () => {
+                    item.classList.add("hover");
+                    toggleSiblingClass(navItems, index, -1, "sibling-close", true);
+                    toggleSiblingClass(navItems, index, 1, "sibling-close", true);
+                    toggleSiblingClass(navItems, index, -2, "sibling-far", true);
+                    toggleSiblingClass(navItems, index, 2, "sibling-far", true);
+                });
+                item.addEventListener("mouseleave", () => {
+                    item.classList.remove("hover");
+                    toggleSiblingClass(navItems, index, -1, "sibling-close", false);
+                    toggleSiblingClass(navItems, index, 1, "sibling-close", false);
+                    toggleSiblingClass(navItems, index, -2, "sibling-far", false);
+                    toggleSiblingClass(navItems, index, 2, "sibling-far", false);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
