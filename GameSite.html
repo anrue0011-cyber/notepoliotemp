@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>노트폴리오 프로젝트 01 - 탭 화면</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --page-width: 1320px;
+            --text-main: #2f2f2f;
+            --text-sub: #7e7e7e;
+            --text-desc: #606060;
+            --bg-main: #ebebeb;
+            --bg-dark: #282828;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: #111;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 55px;
+            display: flex;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5.75px);
+            -webkit-backdrop-filter: blur(5.75px);
+        }
+
+        .topbar__inner {
+            width: min(var(--page-width), calc(100% - 40px));
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .topbar__left,
+        .topbar__right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .topbar__left {
+            gap: 36px;
+        }
+
+        .logo {
+            width: 76px;
+            height: 23px;
+            object-fit: contain;
+        }
+
+        .main-menu {
+            display: flex;
+            align-items: flex-end;
+            height: 100%;
+            gap: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .main-menu a {
+            display: inline-flex;
+            align-items: center;
+            height: 100%;
+            border-bottom: 4px solid transparent;
+        }
+
+        .main-menu a.is-active {
+            border-bottom-color: var(--text-main);
+        }
+
+        .topbar__right {
+            font-size: 16px;
+            font-weight: 700;
+            color: #000;
+            white-space: nowrap;
+        }
+
+        .charge-btn {
+            border: 0;
+            border-radius: 999px;
+            padding: 4px 20px;
+            background: #323232;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .my-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: cover;
+        }
+
+        .hero {
+            margin-top: 55px;
+            height: 500px;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero__inner {
+            width: min(var(--page-width), calc(100% - 40px));
+        }
+
+        .hero h1 {
+            margin: 0;
+            color: #fff;
+            font-size: clamp(42px, 4.2vw, 60px);
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .games {
+            display: flex;
+            justify-content: center;
+            padding: 60px 0 90px;
+        }
+
+        .games__inner {
+            width: min(var(--page-width), calc(100% - 40px));
+            display: flex;
+            flex-direction: column;
+            gap: 64px;
+        }
+
+        .game-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .game-card__title {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin: 0;
+            padding: 0 10px;
+        }
+
+        .game-card__title strong {
+            font-size: 40px;
+            font-weight: 700;
+            color: #000;
+            line-height: 1;
+        }
+
+        .game-card__title span {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-sub);
+            line-height: 1.2;
+        }
+
+        .game-card__content {
+            display: grid;
+            grid-template-columns: minmax(0, 760px) minmax(260px, 1fr);
+            align-items: center;
+            gap: 26px;
+        }
+
+        .game-card__cover-wrap {
+            border-radius: 20px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .game-card__cover {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 760 / 397;
+            object-fit: cover;
+        }
+
+        .game-card__info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 26px;
+            text-align: right;
+        }
+
+        .game-card__desc {
+            margin: 0;
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: 700;
+            color: var(--text-desc);
+            white-space: pre-line;
+        }
+
+        .game-card__icons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .game-card__icons img {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #fff;
+        }
+
+        .store-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 10px;
+            border-radius: 160px;
+            font-size: 40px;
+            font-weight: 700;
+            color: #000;
+            line-height: 1;
+        }
+
+        .source-note {
+            margin: 0;
+            padding: 0 20px 28px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .source-note a {
+            text-decoration: underline;
+        }
+
+        .hero--short {
+            height: 220px;
+        }
+
+        .games--tight {
+            padding-top: 40px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 40px;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .chip-btn {
+            border: 0;
+            border-radius: 50px;
+            padding: 8px 20px;
+            background: #f5f5f5;
+            font: inherit;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .page-toolbar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 36px;
+        }
+
+        .page-toolbar__inner {
+            display: flex;
+            gap: 14px;
+            padding: 8px;
+            border-radius: 60px;
+            background: #f0f0f0;
+        }
+
+        .page-toolbar__pill {
+            border: 0;
+            border-radius: 60px;
+            padding: 10px 24px;
+            background: transparent;
+            font: inherit;
+            font-size: 26px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .page-toolbar__pill.is-active {
+            background: #fff;
+            box-shadow: inset 0 0 0 1px #000;
+        }
+
+        .game-list-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px 20px;
+        }
+
+        .game-list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 74px;
+            padding: 4px 0;
+        }
+
+        .game-list-item img {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #fff;
+        }
+
+        .game-list-item__text strong {
+            display: block;
+            font-size: 30px;
+            line-height: 1.1;
+        }
+
+        .game-list-item__text span {
+            display: block;
+            margin-top: 2px;
+            font-size: 16px;
+            color: #99a1af;
+            font-weight: 700;
+        }
+
+        .news-section {
+            margin-bottom: 36px;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .news-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #d9d9d9;
+        }
+
+        .news-card__meta {
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #2d3fff;
+        }
+
+        .news-card__title {
+            margin: 6px 0 4px;
+            font-size: 40px;
+            line-height: 1.1;
+            font-weight: 700;
+        }
+
+        .news-card__desc {
+            margin: 0;
+            font-size: 16px;
+            color: #737373;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .store-section {
+            margin-bottom: 56px;
+        }
+
+        .store-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .store-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .store-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            background: #f6f6f6;
+        }
+
+        .store-card__meta {
+            margin-top: 8px;
+            color: #6b6b6b;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .store-card__title {
+            margin: 3px 0;
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .store-card__price {
+            margin: 0;
+            color: #c53500;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 1040px) {
+            .topbar {
+                height: auto;
+                min-height: 55px;
+            }
+
+            .topbar__inner {
+                width: calc(100% - 24px);
+                min-height: 55px;
+                padding: 8px 0;
+                flex-wrap: wrap;
+            }
+
+            .hero {
+                margin-top: 71px;
+                height: 320px;
+            }
+
+            .games {
+                padding-top: 42px;
+            }
+
+            .games__inner {
+                width: calc(100% - 24px);
+                gap: 44px;
+            }
+
+            .game-card__title strong {
+                font-size: clamp(28px, 5.2vw, 40px);
+            }
+
+            .game-card__title span {
+                font-size: clamp(14px, 2.7vw, 20px);
+            }
+
+            .game-card__content {
+                grid-template-columns: 1fr;
+            }
+
+            .game-card__info {
+                align-items: flex-start;
+                text-align: left;
+            }
+
+            .game-card__icons {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .main-menu {
+                gap: 14px;
+                font-size: 14px;
+            }
+
+            .topbar__right {
+                font-size: 14px;
+                gap: 12px;
+            }
+
+            .charge-btn {
+                padding-inline: 12px;
+            }
+
+            .hero {
+                margin-top: 95px;
+            }
+
+            .game-card__desc {
+                font-size: 16px;
+            }
+
+            .game-card__icons img {
+                width: 64px;
+                height: 64px;
+            }
+
+            .store-link {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar__inner">
+            <div class="topbar__left">
+                <a href="./Sitemain.html" aria-label="Sitemain으로 이동">
+                    <img class="logo" src="https://www.figma.com/api/mcp/asset/5aaa1f66-130d-4482-adb3-1b202a03f5e5" alt="NEXON 로고">
+                </a>
+                <nav class="main-menu" aria-label="주요 메뉴">
+                    <a href="#" class="is-active" data-page-key="game">게임</a>
+                    <a href="#" data-page-key="news">뉴스</a>
+                    <a href="#" data-page-key="character">캐릭터</a>
+                    <a href="#" data-page-key="store">스토어</a>
+                </nav>
+            </div>
+            <div class="topbar__right">
+                <span>보안 B</span>
+                <span>넥슨캐시 500</span>
+                <button class="charge-btn" type="button">충전</button>
+                <img class="my-icon" src="https://www.figma.com/api/mcp/asset/5c69a159-2d3f-4055-864d-2e0d5a4ccb5e" alt="마이페이지">
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__inner">
+            <h1 id="hero-title">게임</h1>
+        </div>
+    </section>
+
+    <main class="games">
+        <div class="games__inner" id="gameList"></div>
+    </main>
+
+    <p class="source-note">
+        디자인 원본:
+        <a id="figmaSourceLink" href="https://www.figma.com/design/7HWTHnoUsZFygeuBp9IFHh/%EB%85%B8%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-01?node-id=183-147&t=5gg8SxuwNPJ2NFSt-4" target="_blank" rel="noopener noreferrer">
+            Figma - 게임 화면 (node 183:147)
+        </a>
+    </p>
+
+    <script>
+        const pageConfigs = {
+            game: { title: "게임", heroClass: "", gamesClass: "", figmaUrl: "https://www.figma.com/design/7HWTHnoUsZFygeuBp9IFHh/%EB%85%B8%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-01?node-id=183-147&t=5gg8SxuwNPJ2NFSt-4", sourceLabel: "Figma - 게임 화면 (node 183:147)" },
+            news: { title: "뉴스", heroClass: "hero--short", gamesClass: "games--tight", figmaUrl: "https://www.figma.com/design/7HWTHnoUsZFygeuBp9IFHh/%EB%85%B8%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-01?node-id=183-115&t=5gg8SxuwNPJ2NFSt-4", sourceLabel: "Figma - 뉴스 화면 (node 183:115)" },
+            character: { title: "캐릭터", heroClass: "", gamesClass: "", figmaUrl: "https://www.figma.com/design/7HWTHnoUsZFygeuBp9IFHh/%EB%85%B8%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-01?node-id=183-116&t=5gg8SxuwNPJ2NFSt-4", sourceLabel: "Figma - 캐릭터 화면 (node 183:116)" },
+            store: { title: "스토어", heroClass: "hero--short", gamesClass: "games--tight", figmaUrl: "https://www.figma.com/design/7HWTHnoUsZFygeuBp9IFHh/%EB%85%B8%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-01?node-id=183-180&t=5gg8SxuwNPJ2NFSt-4", sourceLabel: "Figma - 스토어 화면 (node 183:180)" }
+        };
+
+        const gameList = [
+            ["메이플스토리", "손 안의 풋볼 매니지먼트", "https://www.figma.com/api/mcp/asset/f03bda68-2bd7-44e0-9129-9770d134dae1"],
+            ["메이플스토리M", "DNF 세계관의 모바일 신작", "https://www.figma.com/api/mcp/asset/abe3c309-fc0b-4a0a-9df2-0ddc5c230b60"],
+            ["메이플 키우기", "언제 어디서나 즐기는 MMORPG", "https://www.figma.com/api/mcp/asset/d6915946-e64a-471f-a608-91e6bcc2dff5"],
+            ["블루 아카이브", "학원 배틀 수집형 RPG", "https://www.figma.com/api/mcp/asset/0a234581-8c25-4b17-ba9a-4673288b7197"],
+            ["Arc Raiders", "협동 슈팅 생존 액션", "https://www.figma.com/api/mcp/asset/7ee1485e-51ff-4018-ac4c-8fb0ef986bd0"],
+            ["던전앤파이터", "전설의 횡스크롤 액션 RPG", "https://www.figma.com/api/mcp/asset/7a3b2090-1f78-4081-b097-47cc6f244e4e"]
+        ];
+
+        function renderGamePage() {
+            const container = document.getElementById("gameList");
+            if (!container) return;
+            container.innerHTML = `
+                <section>
+                    <div class="section-head">
+                        <h2>주요게임</h2>
+                        <button class="chip-btn" type="button">전체보기</button>
+                    </div>
+                    <div class="game-list-grid">
+                        ${gameList.map(([name, desc, icon]) => `
+                            <article class="game-list-item">
+                                <img src="${icon}" alt="${name}">
+                                <div class="game-list-item__text">
+                                    <strong>${name}</strong>
+                                    <span>${desc}</span>
+                                </div>
+                            </article>
+                        `).join("")}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderNewsPage() {
+            const container = document.getElementById("gameList");
+            if (!container) return;
+            const cards = [
+                { title: "RX프로젝트 진행", img: "https://www.figma.com/api/mcp/asset/ff915b2b-8be0-4639-932c-fcb4c485cb93" },
+                { title: "전우치", img: "https://www.figma.com/api/mcp/asset/d4242d5f-27b0-44bc-ab68-3f422e72abb6" },
+                { title: "낙원", img: "https://www.figma.com/api/mcp/asset/462d38bc-2a1c-442b-b2b5-eee8264eacc1" }
+            ];
+            const section = (label) => `
+                <section class="news-section">
+                    <div class="section-head"><h2>${label}</h2><button class="chip-btn" type="button">전체보기</button></div>
+                    <div class="news-grid">
+                        ${new Array(6).fill(0).map((_, i) => {
+                            const c = cards[i % 3];
+                            return `<article class="news-card"><img src="${c.img}" alt="${c.title}"><div class="news-card__meta">넥슨 게임즈 2026.3.12</div><h3 class="news-card__title">${c.title}</h3><p class="news-card__desc">김용하 디렉터의 신작이 곧 출시 됩니다.</p></article>`;
+                        }).join("")}
+                    </div>
+                </section>
+            `;
+            container.innerHTML = `
+                <div class="page-toolbar">
+                    <div class="page-toolbar__inner">
+                        <button class="page-toolbar__pill is-active" type="button">전체</button>
+                        <button class="page-toolbar__pill" type="button">신작 정보</button>
+                        <button class="page-toolbar__pill" type="button">회사</button>
+                    </div>
+                </div>
+                ${section("신작 정보")}
+                ${section("회사")}
+            `;
+        }
+
+        function renderCharacterPage() {
+            const container = document.getElementById("gameList");
+            if (!container) return;
+            container.innerHTML = `
+                <article class="game-card">
+                    <h2 class="game-card__title"><strong>메이플</strong><span>NEXON KOEREA</span></h2>
+                    <div class="game-card__content">
+                        <div class="game-card__cover-wrap"><img class="game-card__cover" src="https://www.figma.com/api/mcp/asset/3eb5f57a-d3fa-4e82-a47f-a6d07d51d914" alt="메이플 대표 이미지"></div>
+                        <div class="game-card__info"><p class="game-card__desc">귀여운 캐릭터로 시작해서,\n끝없이 성장하고 보스 잡는 RPG</p><div class="game-card__icons"><img src="https://www.figma.com/api/mcp/asset/f03bda68-2bd7-44e0-9129-9770d134dae1" alt=""><img src="https://www.figma.com/api/mcp/asset/2aba7149-db7b-4c01-9819-3790be2a9cc5" alt=""><img src="https://www.figma.com/api/mcp/asset/abe3c309-fc0b-4a0a-9df2-0ddc5c230b60" alt=""><img src="https://www.figma.com/api/mcp/asset/d6915946-e64a-471f-a608-91e6bcc2dff5" alt=""></div><a class="store-link" href="#">STORE→</a></div>
+                    </div>
+                </article>
+                <article class="game-card">
+                    <h2 class="game-card__title"><strong>던파</strong><span>Neople</span></h2>
+                    <div class="game-card__content">
+                        <div class="game-card__cover-wrap"><img class="game-card__cover" src="https://www.figma.com/api/mcp/asset/2b45ef8a-a3f9-423c-91eb-c70bf404c5fc" alt="던파 대표 이미지"></div>
+                        <div class="game-card__info"><p class="game-card__desc">WE MAKE WONDER!</p><div class="game-card__icons"><img src="https://www.figma.com/api/mcp/asset/7a3b2090-1f78-4081-b097-47cc6f244e4e" alt=""><img src="https://www.figma.com/api/mcp/asset/93a7f142-6bd7-456b-9562-708e68659727" alt=""><img src="https://www.figma.com/api/mcp/asset/fecbec1a-6497-4414-b7bb-5d678a8709b1" alt=""></div><a class="store-link" href="#">STORE→</a></div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderStorePage() {
+            const container = document.getElementById("gameList");
+            if (!container) return;
+            const card = (img, meta, title) => `<article class="store-card"><img src="${img}" alt="${title}"><div class="store-card__meta">${meta}</div><h3 class="store-card__title">${title}</h3><p class="store-card__price">₩99,000</p></article>`;
+            container.innerHTML = `
+                <section class="store-section"><div class="section-head"><h2>넥슨 30주년 기념 굿즈</h2><button class="chip-btn" type="button">전체보기</button></div><div class="store-grid-4">${new Array(4).fill(card("https://www.figma.com/api/mcp/asset/be790837-2f7f-405c-b081-f8720ffaf36b", "메이플스토리", "마우스 패드")).join("")}</div></section>
+                <section class="store-section"><div class="section-head"><h2>메이플 굿즈 판매 중 !</h2><button class="chip-btn" type="button">전체보기</button></div><div class="store-grid-4">${new Array(4).fill(card("https://www.figma.com/api/mcp/asset/be790837-2f7f-405c-b081-f8720ffaf36b", "메이플스토리", "마우스 패드")).join("")}</div></section>
+                <section class="store-section"><div class="section-head"><h2>넥슨캐시</h2><button class="chip-btn" type="button">전체보기</button></div><div class="store-grid-4">${new Array(4).fill(card("https://www.figma.com/api/mcp/asset/b1af39bb-0587-4934-b23a-45cf38c9ac2d", "발매 26.3.02", "넥슨 캐시")).join("")}</div></section>
+            `;
+        }
+
+        function renderPage(pageKey) {
+            const cfg = pageConfigs[pageKey];
+            if (!cfg) return;
+            const hero = document.querySelector(".hero");
+            const games = document.querySelector(".games");
+            const heroTitle = document.getElementById("hero-title");
+            const figmaLink = document.getElementById("figmaSourceLink");
+            if (heroTitle) heroTitle.textContent = cfg.title;
+            if (figmaLink) {
+                if (cfg.figmaUrl) {
+                    figmaLink.href = cfg.figmaUrl;
+                    figmaLink.textContent = cfg.sourceLabel;
+                }
+            }
+            if (hero) hero.className = `hero ${cfg.heroClass}`.trim();
+            if (games) games.className = `games ${cfg.gamesClass}`.trim();
+            if (pageKey === "game") renderGamePage();
+            else if (pageKey === "news") renderNewsPage();
+            else if (pageKey === "store") renderStorePage();
+            else renderCharacterPage();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const menuLinks = document.querySelectorAll(".main-menu a[data-page-key]");
+            renderPage("game");
+            menuLinks.forEach((link) => {
+                link.addEventListener("click", (event) => {
+                    event.preventDefault();
+                    const pageKey = link.dataset.pageKey;
+                    if (!pageKey) return;
+                    menuLinks.forEach((menu) => menu.classList.remove("is-active"));
+                    link.classList.add("is-active");
+                    renderPage(pageKey);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
